@@ -6,7 +6,7 @@ Focused, reusable workflows for coding agents. Install only the skills you need;
 
 ## Available skills
 
-Delegated Engineering **2.4.7** binds acceptance to agreed behavior and checks, limits claims to verified conditions, and follows up on material search gaps or contradictions. It includes the model routing developed in 2.4.6. Luna handles bounded discovery and known diagnostics. Terra handles local engineering decisions and implementation. Sol handles decisions involving coupled behavior or material risk. [Validation history](evaluations/delegated-engineering/VALIDATION.md)
+Delegated Engineering **3.0.0** lets the primary agent handle routine tasks directly. Quick, Standard, Complex and Critical scale verification with risk. Independent review remains mandatory for critical work. The ZIP and pinned installation example below still target 2.4.7. [Validation history](evaluations/delegated-engineering/VALIDATION.md)
 
 | Skill | Version | Use it for |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Delegated Engineering **2.4.7** binds acceptance to agreed behavior and checks, 
 | [Devlog Editor](skills/devlog-editor/README.md) | 1.0.0 | Audit facts, causal links, chronology and the contribution of development posts |
 | [Humanize Dev Post](skills/humanize-dev-post/README.md) | 1.0.0 | Readable development stories with faithful facts and requested format |
 | [Application Security Review](skills/application-security-review/README.md) | 1.0.0 | Trace concrete security defects, current controls and evidence gaps |
-| [Delegated Engineering](skills/delegated-engineering/README.md) | 2.4.7 | Lead every repository task, including read-only inspection and trivial edits, while delegated agents own the work |
+| [Delegated Engineering](skills/delegated-engineering/README.md) | 3.0.0 | Handle routine work directly and delegate independent checks or distinct tasks when needed |
 | [Local Video Analysis](skills/local-video-analysis/README.md) | 1.0.0 | Prepare local speech and timestamped frame evidence from videos |
 | [Martin Clean Code](skills/martin-clean-code/README.md) | 1.0.0 | Apply a focused Clean Code lens without mechanical rules or rewrites |
 | [Martin Clean Architecture](skills/martin-clean-architecture/README.md) | 1.0.0 | Assess boundaries and dependency direction against real change costs |
