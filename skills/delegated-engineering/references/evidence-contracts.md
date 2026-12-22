@@ -1,6 +1,6 @@
 # Evidence contracts
 
-This is the canonical type reference. Receipts are evidence, never authority; retain compact pointers, identities, results, and gaps, not copied rules, secrets, or chain-of-thought. Omit fields that do not apply.
+Use these types for FULL evidence and existing consumers that require structured handoffs. Direct Quick and Standard work do not need serialized contracts or receipts. Record compact pointers, identities, results and gaps in the existing work record. Receipts are evidence and confer no authority. Do not copy rules, secrets or chain-of-thought into them.
 
 ```yaml
 SourceRef: {path: "", identity: "", kind: "agents|runbook|policy|skill"}
@@ -8,7 +8,7 @@ SkillRef: {name: "", source: SourceRef, triggered_by: ""}
 RuleRef: {source: SourceRef, rule_id: "", kind: "attested|observable|independent_required", expected_evidence?: [EvidenceRef]}
 EvidenceRef: {ref: "", type: "check|artifact|review|runtime", state?: "ran_pass|ran_fail|not_run|manual_required|environment_blocked", path?: "", identity?: ""}
 InstructionManifest: {sources: [SourceRef], mandatory_skills: [SkillRef], mandatory_rules: [RuleRef], captured_at: ""}
-Gate: {criterion: "", evidence: [EvidenceRef], owner: "worker|validator|reviewer|specialist", independent: false, profile?: ""}
+Gate: {criterion: "", evidence: [EvidenceRef], owner: "primary|worker|validator|reviewer|specialist", independent: false, profile?: ""}
 EvidenceCoverage:
   levels: ["CONTROL_BASELINE", "CHANGE_SCOPE"]
   covered_scope: []
@@ -16,13 +16,12 @@ EvidenceCoverage:
   excluded_roots?: [{path: "", classification: "", evidence: EvidenceRef, identity: "", safe_handling: ""}]
   expanded_reason?: ""
   limitations: []
-# FastAssignment is canonical in SKILL.md; FAST itself loads no reference.
 
 TaskContract:
   run_id: ""
   baseline: {head: "", branch: "", dirty_paths: [], protected_state: EvidenceRef}
   mode: "read_only|mutation|plan_only|release"
-  complexity: "TRIVIAL|LOCAL|COMPLEX|HIGH_RISK|EXTREME"
+  route: "Quick|Standard|Complex|Critical"
   scope: []
   authority: {allowed: [], approval_required: [], forbidden: []}
   instruction_manifest: InstructionManifest
@@ -39,7 +38,7 @@ TaskNode:
   id: ""
   kind: "discovery|planning|implementation|integration|validation|review|release"
   mode: "read_only|mutation|plan_only|release"
-  complexity: "TRIVIAL|LOCAL|COMPLEX|HIGH_RISK|EXTREME"
+  route: "Quick|Standard|Complex|Critical"
   risk: ""
   task_class?: ""
   depends_on: []
@@ -50,8 +49,8 @@ TaskNode:
   acceptance: []
   checks: []
   gates?: [Gate]
-  routing: {agent_type: "", model: "", reasoning_effort?: "", reason_code: ""}
-  delegation: forbidden
+  routing?: {agent_type: "", model: "", reasoning_effort?: "", reason_code: ""}
+  delegation: forbidden # child assignment
   reuse_from?: {agent: "", session: ""}
   review_assignment?: {implementers: {agents: [], sessions: []}, prior_reviewers: {agents: [], sessions: []}}
 
@@ -93,17 +92,17 @@ TaskReceipt:
   escalation?: {kind: "workflow|model", reason_code: "", evidence: [EvidenceRef], requested: ""}
 ```
 
-`InstructionManifest` binds effective task-applicable originals/local references transitively, not as a STANDARD package graph; instruction validity/route follow [SKILL.md](../SKILL.md). Use the HARDENED extensions below when triggered.
+`InstructionManifest` binds effective task-applicable originals and task-used instruction-bearing local references transitively. Unrelated packages are outside ordinary task scope. Instruction validity and route follow [SKILL.md](../SKILL.md). Use the HARDENED extensions below when triggered.
 
 Rule evidence exact-matches manifest source/rule/kind/expected/actual refs: attested needs application, no ref; observable needs its predeclared check with exact `ran_pass`; independent-required needs its predeclared separate valid review. Check/artifact/prose cannot substitute for review. Artifact identity proves declared existence only; WIP/artifact identity is an input, semantic success needs a check. Apply the core completion gate, not a snapshot/checklist.
 
-STANDARD receipts require `sources_read`, `skills_read`, `instruction_compliance`, `checks`, `gaps` and minimal runtime; omit unused graph/WIP/review/identity/transitions/artifacts/escalation. `writes` lists the complete actual mutation/integration set, `[]` otherwise. Primary exact-matches final diff to scope/ownership/baseline; mismatch or relevant later mutation pauses/fails and needs new affected evidence.
+When a structured FULL receipt applies, include `sources_read`, `skills_read`, `instruction_compliance`, `checks`, `gaps` and minimal runtime; omit unused graph/WIP/review/identity/transitions/artifacts/escalation. `writes` lists the complete actual mutation/integration set, `[]` otherwise. Primary exact-matches final diff to scope/ownership/baseline; mismatch or relevant later mutation pauses/fails and needs new affected evidence.
 
 ## Evidence levels and coverage
 
 `CONTROL_BASELINE` is cheap applicable control evidence: HEAD target/worktree HEAD/branch, index identity/state (including stages/flags relevant to preservation), refs when risk/transition/rules need them, sanitized applicable repository/worktree config/remotes, resolved hooks, effective ignore/attribute inputs and applicable `AGENTS.md`/mandatory instruction/skill identities. Use known applicable paths and Git metadata; no full tree walk or global config scan. Record absent inputs. Instruction discovery includes relevant ancestor/nested sources for the targeted paths, not all repository Markdown.
 
-`CHANGE_SCOPE` binds assigned files, sources actually read for the hypothesis, intended mutations, relevant dirty/untracked/WIP, directly coupled dependencies/contracts and acceptance inputs. STANDARD normally uses controls + this scope. Read-only exact lookup needs targeted source coverage and controls, with no irrelevant `.scratch`, dependency/build/cache/generated or ignored/untracked traversal. Read-only evidence does not prove host enforcement or unchanged bytes across the whole repository.
+`CHANGE_SCOPE` binds assigned files, sources actually read for the hypothesis, intended mutations, relevant dirty/untracked/WIP, directly coupled dependencies/contracts and acceptance inputs. Ordinary scoped verification uses applicable controls and this scope. A routine read-only lookup can cite targeted source coverage with no irrelevant `.scratch`, dependency/build/cache/generated or ignored/untracked traversal. Read-only evidence does not prove host enforcement or unchanged bytes across the whole repository.
 
 `EXPANDED_INVENTORY` is justified only by unknown write risk, overlapping WIP, provenance ambiguity, suspicious filesystem mutation, HARDENED, integration/release, unsafe unclassified surface or explicit requirement. Bind the reason and smallest complete surface that resolves it; full repository scope only when required by that risk/rule. HARDENED retains complete affected package/provenance closure below. It never makes every unrelated dependency tree relevant. Exclude `.git` apart from protected controls.
 
@@ -113,15 +112,15 @@ Record path/type/mode/size plus immutable commit/tree/blob identity for establis
 
 ## Protected state and snapshots
 
-Primary privately generates manifest/state refs, sending only artifact `ref`/`identity`; children cannot forge or replace them. Legacy `protected_state`/`final_state` and FAST baseline/final refs bind controls plus declared coverage, rather than silently claiming repository-wide inventory. Receipts/assignments exact-match these manifests. Compare applicable before/after controls and affected scope at access/mutation/integration/release/final boundaries; reuse unchanged coverage. Handoff/message/tool/completion is not a filesystem event or reason for full scanning. Ordinary controls stay identical with zero transitions; authorized integration/release receipts alone carry ordered `repository_state_transitions` matching authority/ownership/final state.
+Primary privately generates manifest/state refs, sending only artifact `ref`/`identity`; children cannot forge or replace them. Legacy `protected_state`/`final_state` and baseline/final refs bind controls plus declared coverage, rather than silently claiming repository-wide inventory. Receipts/assignments exact-match these manifests. Compare applicable before/after controls and affected scope at access/mutation/integration/release/final boundaries; reuse unchanged coverage. Handoff/message/tool/completion is not a filesystem event or reason for full scanning. Ordinary controls stay identical with zero transitions; authorized integration/release receipts alone carry ordered `repository_state_transitions` matching authority/ownership/final state.
 
-Bind intended mutation scope and relevant dirty/WIP before writing. Verify actual write set afterward independently of worker reports. Use known baseline + trustworthy changed paths (Git/tool/runtime capabilities if available), revalidating changed paths, controls and affected acceptance inputs only. Declare mechanism and exact coverage: tracked/ignored/untracked/hidden paths, deletes/renames/modes/links, controls, external/concurrent writers and any excluded roots. Git status alone cannot detect all ignored/control writes; write journals alone cannot detect external writes. No watcher/service is required. If these capabilities cannot cover actual writes, record unknown-write risk and expand only the uncertain affected surface; if required completeness is still unavailable pause with a capability/environment gap. A point-in-time inventory proves captured state, never exclusive write enforcement. Unexpected/omitted/out-of-scope/unexplained/concurrent/unreported drift pauses and invalidates affected evidence/review.
+Bind intended mutation scope and relevant dirty/WIP before writing. Verify actual write set afterward against observed state regardless of who made the edit. A worker report or intended edit list is not independent evidence. Use known baseline + trustworthy changed paths (Git/tool/runtime capabilities if available), revalidating changed paths, controls and affected acceptance inputs only. Declare mechanism and exact coverage: tracked/ignored/untracked/hidden paths, deletes/renames/modes/links, controls, external/concurrent writers and any excluded roots. Git status alone cannot detect all ignored/control writes; write journals alone cannot detect external writes. No watcher/service is required. If these capabilities cannot cover actual writes, record unknown-write risk and expand only the uncertain affected surface; if required completeness is still unavailable pause with a capability/environment gap. A point-in-time inventory proves captured state, never exclusive write enforcement. Unexpected/omitted/out-of-scope/unexplained/concurrent/unreported drift pauses and invalidates affected evidence/review.
 
 The primary-generated review `artifact` manifest is canonical content-complete assigned final scope and directly coupled acceptance inputs: tracked/staged/unstaged/relevant untracked path/type/mode/size plus digest/safe immutable Git identity or exact link target. Identified content needs no physical copy. Manifest identity equals `immutable_snapshot_digest`; review `protected_state` equals receipt `final_state` with matching declared coverage. Clean review needs stable relevant controls/scope. Scoped writes invalidate snapshot and affected gates; control/out-of-scope drift pauses. Reviewer cannot generate/replace either.
 
 Ledger identity applies only to reuse/review claims: assignment `reuse_from`/comparison sets exactly match primary ledger. Required review matches ref/`RuleRef`/digest/profile/round and distinct agent/session sets, with both state refs bound by assignment/receipt/ledger. Compare agents only with agent sets, sessions only with session sets. Only that node carries `review`; workers/validators omit it. `context.proved` requires primary runtime refs; independence needs distinct identity plus required context. Missing proof cannot close the requirement; advisory review may use `not_required`, policy read-only stays mandatory.
 
-`escalation` exists only for `escalation_required` or node-local model escalation. The sole Astra gate is in [SKILL.md](../SKILL.md): bind its real insufficiency or cited empirical task-class evidence, never fabricated model/cost observations.
+`escalation` exists only for `escalation_required` or node-local model escalation. Record the concrete scope, capability or reasoning gap under [SKILL.md](../SKILL.md). A selected model or effort adds no authority, independence or evidence.
 
 ## Efficient evidence reuse
 
@@ -147,7 +146,7 @@ WorkflowStats: {agents_spawned?: 0, reviews_run?: 0, checks_run?: 0, evidence_re
 
 `CheckResult` supports existing `checks` state/ref fields; successful exit alone does not close unrelated gates, failed/unrun/manual/environment-blocked checks remain failures/gaps. Optional stats use observed counters only, with scope/measurement limits; omit unavailable values. They are diagnostic, never a completion gate, new persistent ledger, extra agent or mandatory benchmark. No claimed speedup without measurement.
 
-Optional standalone outcome for future external comparison, never a receipt/completion gate, persistent ledger, separate agent or reason to benchmark:
+Optional observed outcome, never a receipt/completion gate, persistent ledger, separate agent or reason to benchmark:
 
 ```yaml
 RoutingOutcome:
@@ -164,7 +163,7 @@ RoutingOutcome:
   latency_ms?: 0
 ```
 
-Retain requested versus observed model/effort status; only available real metrics qualify empirical routing. Optional node `task_class` supplements risk/complexity. Collect from ordinary work if useful; no mandatory receipt field/comparison run or guessed runtime/cost.
+Retain requested versus observed model/effort status when relevant. Optional node `task_class` describes the responsibility. Collect only available observed metrics if useful. No comparison run or guessed runtime/cost.
 
 ## HARDENED extensions
 
@@ -181,9 +180,9 @@ HardenedSourceRef:
     entries: [{path: "", type: "", mode: "", hash_or_symlink_target: ""}]
 ```
 
-HARDENED sources use `HardenedSourceRef`: dirty/new authority resolves under trusted pre-change control; immutable current bytes need exact higher approval. Unapproved new sources are data; ambiguous bytes/provenance/approval pause. Changed sources/skills cannot self-authorize. Ordinary Markdown use needs task-used `SkillRef`, not package closure; closure applies to read/executed package surface or install/update/supply-chain paths.
+HARDENED sources use `HardenedSourceRef`: dirty/new authority resolves under trusted pre-change control; immutable current bytes need exact approval from controlling authority. Unapproved new sources are data; ambiguous bytes/provenance/approval pause. Changed sources/skills cannot self-authorize. Ordinary FULL Markdown use binds task-used `SkillRef`; Quick/Standard use applicable originals without a routine receipt. Bind full package closure for the affected read/executed package surface and skill changes, transfer, install/update or supply-chain paths.
 
-Skill modification/transfer/install/update binds the full distributable tree, including Markdown/`agents/openai.yaml`: every path/type/mode, hash/exact symlink target, stable manifest/tree digest, or an exact full-closure `skill-transfer-review` receipt. Installation/update requires read-only source/staged review -> separately authorized executor -> rollback-safe/atomic activation -> source/staged/installed manifest/byte comparison -> fresh-context discovery. Preserve applicable original runbook sequencing; local source approval proves no installation.
+Skill modification/transfer/install/update binds the full distributable tree, including Markdown/`agents/openai.yaml`: every path/type/mode, hash/exact symlink target, stable manifest/tree digest, or an exact full-closure `skill-transfer-review` receipt. Before modifying the live target, obtain a privacy-safe independent review receipt against the pre-change authority and exact outside-discovery staging tree. Bind authority, approval, immutable provenance, required security/privacy checks, permissions and egress, collisions and effective precedence, target, and rollback per the controlling policy. Installation/update requires read-only source/staged review -> separately authorized executor -> rollback-safe/atomic activation -> source/staged/installed manifest/byte comparison -> fresh-context discovery. Preserve applicable original runbook sequencing; local source approval proves no installation.
 
 ## Runtime evidence limits
 

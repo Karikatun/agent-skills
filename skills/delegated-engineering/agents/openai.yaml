@@ -1,7 +1,7 @@
 interface:
   display_name: "Delegated Engineering"
-  short_description: "Orchestrate repo work with minimal safe delegation"
-  default_prompt: "Use $delegated-engineering to orchestrate this repository task with the smallest safe delegated workflow."
+  short_description: "Scale repository work and review to risk"
+  default_prompt: "Use $delegated-engineering to complete this repository task with focused verification and all required reviews."
 
 policy:
   allow_implicit_invocation: true

@@ -1,3 +1,9 @@
+# 3.0.0 workflow decisions
+
+An independent evaluator used the 3.0.0 instructions and [cases](CASES.md) without the scoring rubric. Case 01 returned the requested source directly. Case 02 retained the failed check and combined diagnostics. Case 04 kept the unknown directory in scope. Case 05 preserved independent coverage and reopened only affected gates. Case 06 reused unchanged evidence without claiming measured savings.
+
+Two additional synthetic decisions covered a clean scoped review (no edits) and an installation with unknown provenance and no independent reviewer (blocked). These checks evaluated decisions only. They did not execute the simulated operations, exercise every case, measure performance or establish host isolation.
+
 # 2.4.3 validation — 2026-10-08
 
 A separate reviewing agent evaluated the candidate instructions against [eight synthetic cases](CASES.md). It saved its initial decisions before reading the [rubric](RUBRIC.md), user specification, implementation receipts or author conclusions, then scored the unchanged responses: **8/8 PASS**.
